@@ -1,0 +1,68 @@
+name: docvault
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: docvault-postgres
+    restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 1280m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-docvault}
+      POSTGRES_USER: ${POSTGRES_USER:-docvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docvault_pass}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./deploy/postgres.conf:/etc/postgresql/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docvault} -d ${POSTGRES_DB:-docvault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  docvault:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: docvault:latest
+    container_name: docvault-app
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 1024m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    environment:
+      LISTEN_ADDR: "0.0.0.0:8080"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-docvault}:${POSTGRES_PASSWORD:-docvault_pass}@postgres:5432/${POSTGRES_DB:-docvault}"
+      STORAGE_DIR: "/app/data"
+      STATIC_DIR: "/app/static"
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-change_me_to_a_long_random_secret_key_32chars_min}
+      VAULT_PASSWORD: ${VAULT_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-500}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+      RUST_LOG: ${RUST_LOG:-docvault=info,tower_http=info}
+    volumes:
+      - ./data/storage:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: docvault-caddy
+    restart: unless-stopped
+    profiles: ["https"]
+    mem_limit: 128m
+    depends_on:
+      - docvault
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy_data:/data
+      - ./data/caddy_config:/config

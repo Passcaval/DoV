@@ -1,0 +1,12 @@
+.git
+.agents
+.env
+data
+docs
+deploy/deploy.ps1
+backend/target
+frontend/node_modules
+frontend/dist
+*.tar
+*.tar.gz
+*.log

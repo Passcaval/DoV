@@ -1,0 +1,7 @@
+# 使用 --profile https 启动时生效，需在 .env 中设置 DOMAIN=你的域名
+{$DOMAIN::80} {
+    encode zstd gzip
+    reverse_proxy docvault:8080 {
+        flush_interval -1
+    }
+}

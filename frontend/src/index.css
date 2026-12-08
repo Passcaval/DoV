@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f6f7f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eceff2;
+  --bg-hover: #f0f2f5;
+  --text-primary: #181a1f;
+  --text-secondary: #5a6270;
+  --text-tertiary: #7b8494;
+  --border-rule: #e2e6ec;
+  --border-strong: #cdd4de;
+  --accent: #1b5fd9;
+  --accent-hover: #154eb4;
+  --accent-tint: #ebf2fe;
+  --status-ready: #1a7f5a;
+  --status-ready-bg: #e9f6f0;
+  --status-pending: #b4690e;
+  --status-pending-bg: #fdf4e7;
+  --status-error: #c23b3b;
+  --status-error-bg: #fceeee;
+}
+
+.dark {
+  --bg-canvas: #111317;
+  --bg-surface: #181b21;
+  --bg-subtle: #22262e;
+  --bg-hover: #242933;
+  --text-primary: #f1f3f5;
+  --text-secondary: #98a1b0;
+  --text-tertiary: #707988;
+  --border-rule: #272c35;
+  --border-strong: #373e4b;
+  --accent: #4c8bf5;
+  --accent-hover: #6ba0f8;
+  --accent-tint: rgba(76, 139, 245, 0.14);
+  --status-ready: #3fb888;
+  --status-ready-bg: rgba(63, 184, 136, 0.14);
+  --status-pending: #e5a344;
+  --status-pending-bg: rgba(229, 163, 68, 0.14);
+  --status-error: #e86b6b;
+  --status-error-bg: rgba(232, 107, 107, 0.14);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 170ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

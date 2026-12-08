@@ -1,0 +1,23 @@
+# Rust
+backend/target/
+backend/Cargo.lock.bak
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local agent tooling & QA artifacts
+.agents/
+docs/evidence/
+
+# Runtime & Secrets
+.env
+.env.*
+!.env.example
+data/
+*.tar
+*.tar.gz
+*.log
+.DS_Store
+Thumbs.db
